@@ -1067,6 +1067,7 @@ function namaTitel(n){ return n.toLowerCase().split(/\s+/).filter(Boolean).map(w
 function tglIni(){ const d = new Date(); return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
 function kel(t){ return String(t).replace(/10A/g, pr.kelas); }
 function salinTeks(t, tombol){
+  t = String(t).replace(/\u00a0/g, ' ').replace(/\r/g, '').trim();
   const ok = () => { if (!tombol) return; const a = tombol.textContent; tombol.textContent = 'Tersalin ✓'; tombol.classList.add('ok'); setTimeout(() => { tombol.textContent = a; tombol.classList.remove('ok'); }, 1500); };
   const cadangan = () => { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch(e){} ta.remove(); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok).catch(cadangan); else cadangan();
@@ -1179,6 +1180,11 @@ function kirimProyek(link){
   $('#prUlang').addEventListener('click', coba);
   coba();
 }
+document.addEventListener('copy', e => {   // salinan manual dari halaman proyek: hanya teks polos, tanpa jejak format
+  if (!pr || !$('#layarProyek').classList.contains('aktif') || !e.clipboardData) return;
+  const sel = window.getSelection(); if (!sel || sel.isCollapsed) return;
+  e.clipboardData.setData('text/plain', sel.toString().replace(/\u00a0/g, ' ').trim()); e.preventDefault();
+});
 $('#btnProyek').addEventListener('click', mulaiProyek);
 $('#btnBukanAku').addEventListener('click', () => { lsHapus(K_SIAP); location.reload(); });
 $('#prBtnDocs').addEventListener('click', bukaDocs);
